@@ -61,6 +61,7 @@ class EquityCostSchedule:
 class OrderCost:
     """Transparent cost breakdown for one order."""
 
+    side: OrderSide
     gross_value: Decimal
     brokerage: Decimal
     exchange_transaction_charge: Decimal
@@ -85,7 +86,9 @@ class OrderCost:
 
     @property
     def net_cash_flow(self) -> Decimal:
-        """Cash debit for a buy, or net proceeds for a sell."""
+        """Signed cash flow: negative for a buy, positive for a sell."""
+        if self.side is OrderSide.BUY:
+            return -(self.gross_value + self.total)
         return self.gross_value - self.total
 
 
@@ -120,6 +123,7 @@ def estimate_order_cost(
     dp_charge = Decimal("0") if is_buy else schedule.dp_charge_per_sell
 
     return OrderCost(
+        side=side,
         gross_value=gross_value,
         brokerage=brokerage,
         exchange_transaction_charge=exchange_charge,
