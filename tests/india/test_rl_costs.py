@@ -32,7 +32,7 @@ def test_buy_cost_applies_buy_side_levies(schedule: EquityCostSchedule) -> None:
     assert result.dp_charge == Decimal("0")
     assert result.stt == Decimal("100")
     assert result.total > Decimal("135")
-    assert result.net_cash_flow == Decimal("100000") - result.total
+    assert result.net_cash_flow == -(Decimal("100000") + result.total)
 
 
 def test_sell_cost_applies_sell_side_levies(schedule: EquityCostSchedule) -> None:
